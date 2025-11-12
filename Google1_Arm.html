@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google թափանցիկության զեկույց - Հայաստան</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #4285f4;
+        }
+        
+        .info-box h3 {
+            color: #1a1a1a;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card.total {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stat-card.average {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.peak {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+                margin-bottom: 20px;
+                line-height: 1.4;
+            }
+            
+            .info-box {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .info-box h3 {
+                font-size: 14px;
+            }
+            
+            .info-box p {
+                font-size: 12px;
+            }
+            
+            .chart-container {
+                height: 400px;
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 11px;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Google թափանցիկության զեկույց</h1>
+        <div class="subtitle">Հայաստան (2020-2024) - Դիվանագիտական իրավական հարցումներ օգտատերերի տվյալների համար</div>
+        
+        <div class="info-box">
+            <h3>Տվյալների մասին</h3>
+            <p>Այս գրաֆիկը ցույց է տալիս, թե որքան դիվանագիտական իրավական հարցում է ներկայացրել Հայաստանը Google-ին օգտատերերի տվյալների ստացման նպատակով՝ հնգամյա ժամանակահատվածում (2020-2024 թթ.)։ Այս հարցումները կատարվել են դիվանագիտական ուղիներով՝ ԱՄՆ-ի միջոցով, քանի որ Google-ը գործում է ԱՄՆ իրավազորության ներքո։</p>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+        </div>
+        
+        <div class="stats-summary" id="statsSummary"></div>
+    </div>
+
+    <script>
+        const rawData = [
+            {"Year": 2020, "Requests": 5},
+            {"Year": 2021, "Requests": 5},
+            {"Year": 2022, "Requests": 9},
+            {"Year": 2023, "Requests": 9},
+            {"Year": 2024, "Requests": 8}
+        ];
+
+        let chart = null;
+
+        function getChartData() {
+            const years = rawData.map(d => d.Year);
+            const requests = rawData.map(d => d.Requests);
+            
+            // Armenian red color palette
+            const armenianReds = [
+                'rgba(230, 57, 70, 0.8)',   // #e63946
+                'rgba(247, 127, 0, 0.8)',   // #f77f00
+                'rgba(214, 40, 40, 0.8)',   // #d62828
+                'rgba(247, 37, 133, 0.8)',  // #f72585
+                'rgba(201, 24, 74, 0.8)'    // #c9184a
+            ];
+            
+            const armenianRedsBorder = [
+                'rgb(230, 57, 70)',
+                'rgb(247, 127, 0)',
+                'rgb(214, 40, 40)',
+                'rgb(247, 37, 133)',
+                'rgb(201, 24, 74)'
+            ];
+            
+            return {
+                labels: years,
+                datasets: [
+                    {
+                        label: 'Օգտատերերի տվյալների հարցումներ',
+                        data: requests,
+                        backgroundColor: armenianReds,
+                        borderColor: armenianRedsBorder,
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        barThickness: 60
+                    }
+                ]
+            };
+        }
+
+        function updateChart() {
+            const data = getChartData();
+            const isMobile = window.innerWidth < 768;
+            
+            if (chart) {
+                chart.data = data;
+                chart.update();
+            } else {
+                const ctx = document.getElementById('mainChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                padding: 12,
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'Հարցումներ: ' + context.parsed.y;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    },
+                                    stepSize: 1
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Հարցումների քանակ',
+                                    font: {
+                                        size: 14,
+                                        weight: 'bold'
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Տարի',
+                                    font: {
+                                        size: 14,
+                                        weight: 'bold'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateStatsSummary();
+        }
+
+        function updateStatsSummary() {
+            const container = document.getElementById('statsSummary');
+            
+            const total = rawData.reduce((sum, d) => sum + d.Requests, 0);
+            const average = (total / rawData.length).toFixed(1);
+            
+            container.innerHTML = `
+                <div class="stat-card total">
+                    <div class="stat-value">${total}</div>
+                    <div class="stat-label">Ընդհանուր հարցումներ (2020-2024)</div>
+                </div>
+                <div class="stat-card average">
+                    <div class="stat-value">${average}</div>
+                    <div class="stat-label">Միջին հարցումներ տարեկան</div>
+                </div>
+            `;
+        }
+
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                if (chart) {
+                    chart.update();
+                }
+            }, 250);
+        });
+
+        // Initialize
+        updateChart();
+    </script>
+</body>
+</html>

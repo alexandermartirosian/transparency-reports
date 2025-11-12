@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Internet Disruptions - Azerbaijan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .summary-card {
+            padding: 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .summary-value {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .summary-label {
+            font-size: 14px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .timeline-section {
+            margin: 40px 0;
+        }
+        
+        .timeline-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+        }
+        
+        .timeline-container {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-axis {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 0 10px;
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .timeline-bars {
+            position: relative;
+            min-height: 150px;
+        }
+        
+        .timeline-bar {
+            position: relative;
+            height: 50px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .timeline-bar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .bar-nationwide {
+            background: linear-gradient(90deg, #0077b6 0%, #0096c7 100%);
+            margin-left: 0%;
+            width: 41.5%;
+        }
+        
+        .bar-karabakh {
+            background: linear-gradient(90deg, #48cae4 0%, #90e0ef 100%);
+            margin-left: 1.8%;
+            width: 64.2%;
+        }
+        
+        .bar-label {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 2;
+        }
+        
+        .bar-duration {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 12px;
+            opacity: 0.95;
+            z-index: 2;
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 1000;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .tooltip.show {
+            opacity: 1;
+        }
+        
+        .tooltip-line {
+            margin: 4px 0;
+        }
+        
+        .details-table {
+            margin-top: 40px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #023e8a 0%, #0077b6 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .location-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-nationwide {
+            background: #0077b6;
+            color: white;
+        }
+        
+        .badge-karabakh {
+            background: #48cae4;
+            color: white;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .subtitle {
+                font-size: 14px;
+            }
+            
+            .summary-cards {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .summary-card {
+                padding: 20px;
+            }
+            
+            .summary-value {
+                font-size: 36px;
+            }
+            
+            .timeline-header {
+                font-size: 18px;
+            }
+            
+            .timeline-axis {
+                font-size: 11px;
+            }
+            
+            .bar-label {
+                font-size: 12px;
+                left: 8px;
+            }
+            
+            .bar-duration {
+                display: none;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 13px;
+            }
+            
+            .timeline-bar {
+                height: 45px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 13px;
+            }
+            
+            .summary-value {
+                font-size: 32px;
+            }
+            
+            .timeline-axis {
+                font-size: 10px;
+            }
+            
+            .bar-label {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Meta Platform Internet Disruptions</h1>
+        <div class="subtitle">Azerbaijan (2020) - Country specific information on internet disruptions</div>
+        
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-value">2</div>
+                <div class="summary-label">Total Disruptions</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-value">3m 20d 7h</div>
+                <div class="summary-label">Total Duration</div>
+            </div>
+        </div>
+        
+        <div class="timeline-section">
+            <div class="timeline-header">Disruption Timeline</div>
+            
+            <div class="timeline-container">
+                <div class="timeline-axis">
+                    <span>Sep 2020</span>
+                    <span>Oct 2020</span>
+                    <span>Nov 2020</span>
+                    <span>Dec 2020</span>
+                </div>
+                
+                <div class="timeline-bars">
+                    <div class="timeline-bar bar-nationwide" data-start="Sep 27, 2020" data-end="Nov 11, 2020" data-duration="1 month, 14 days" data-location="Nationwide">
+                        <div class="bar-label">Nationwide</div>
+                        <div class="bar-duration">1m 14d</div>
+                    </div>
+                    
+                    <div class="timeline-bar bar-karabakh" data-start="Sep 29, 2020" data-end="Dec 3, 2020" data-duration="2 months, 6 days, 7 hours" data-location="Nagorno-Karabakh">
+                        <div class="bar-label">Nagorno-Karabakh</div>
+                        <div class="bar-duration">2m 6d 7h</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="details-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time Period</th>
+                        <th>Duration</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Sep 27, 2020 - Nov 11, 2020</td>
+                        <td>1 month, 14 days</td>
+                        <td><span class="location-badge badge-nationwide">Nationwide</span></td>
+                    </tr>
+                    <tr>
+                        <td>Sep 29, 2020 - Dec 3, 2020</td>
+                        <td>2 months, 6 days, 7 hours</td>
+                        <td><span class="location-badge badge-karabakh">Nagorno-Karabakh</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tooltip" id="tooltip"></div>
+    </div>
+
+    <script>
+        const tooltip = document.getElementById('tooltip');
+        const bars = document.querySelectorAll('.timeline-bar');
+        
+        bars.forEach(bar => {
+            bar.addEventListener('mouseenter', function(e) {
+                const start = this.dataset.start;
+                const end = this.dataset.end;
+                const duration = this.dataset.duration;
+                const location = this.dataset.location;
+                
+                tooltip.innerHTML = `
+                    <div class="tooltip-line"><strong>${location}</strong></div>
+                    <div class="tooltip-line">Start: ${start}</div>
+                    <div class="tooltip-line">End: ${end}</div>
+                    <div class="tooltip-line">Duration: ${duration}</div>
+                `;
+                
+                tooltip.classList.add('show');
+            });
+            
+            bar.addEventListener('mousemove', function(e) {
+                tooltip.style.left = (e.pageX + 15) + 'px';
+                tooltip.style.top = (e.pageY - 60) + 'px';
+            });
+            
+            bar.addEventListener('mouseleave', function() {
+                tooltip.classList.remove('show');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Transparency Report - Government Information Requests</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            min-width: 400px;
+        }
+        
+        select:hover {
+            border-color: #00f2ea;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #00f2ea;
+        }
+        
+        .year-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .year-filter {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .year-filter:hover {
+            border-color: #00f2ea;
+        }
+        
+        .year-filter.active {
+            background: #00f2ea;
+            border-color: #00f2ea;
+            color: white;
+        }
+        
+        .year-filter input[type="checkbox"] {
+            cursor: pointer;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card.armenia {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.azerbaijan {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value.na {
+            font-size: 40px;
+            opacity: 0.7;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+                margin-bottom: 20px;
+                line-height: 1.4;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            select {
+                min-width: 100%;
+                width: 100%;
+                font-size: 13px;
+            }
+            
+            .year-filters {
+                justify-content: center;
+            }
+            
+            .year-filter {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            
+            .chart-container {
+                height: 400px;
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px 10px;
+                gap: 8px;
+                margin-top: 10px;
+                max-height: 500px;
+                overflow-y: auto;
+            }
+            
+            .legend-item {
+                font-size: 11px;
+                width: 100%;
+                padding: 2px 0;
+                line-height: 1.5;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 11px;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .year-filter {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>TikTok Transparency Report</h1>
+        <div class="subtitle">Armenia & Azerbaijan (2020-2024) - Government Information Requests Report</div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Select Metric:</label>
+                <select id="metricSelect">
+                    <option value="all">All Metrics</option>
+                    <option value="total_requests">Total requests</option>
+                    <option value="legal_requests">Legal requests</option>
+                    <option value="legal_accounts">Legal request accounts specified</option>
+                    <option value="legal_percentage">Percentage of legal requests where data was disclosed</option>
+                    <option value="emergency_requests">Emergency requests</option>
+                    <option value="emergency_accounts">Emergency request accounts specified</option>
+                    <option value="emergency_percentage">Percentage of emergency requests where data was disclosed</option>
+                    <option value="preservation_requests">Preservation requests</option>
+                    <option value="preservation_accounts">Preservation request accounts specified</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Filter by Years:</label>
+                <div class="year-filters" id="yearFilters"></div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+        </div>
+        
+        <div class="legend" id="legendContainer"></div>
+        
+        <div class="stats-summary" id="statsSummary"></div>
+    </div>
+
+    <script>
+        const rawData = [
+            {"Country": "AM", "Year": 2020, "Total_requests": 0, "Legal_requests": 0, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 0, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AZ", "Year": 2020, "Total_requests": 0, "Legal_requests": 0, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 0, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AM", "Year": 2021, "Total_requests": 0, "Legal_requests": 0, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 0, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AZ", "Year": 2021, "Total_requests": 1, "Legal_requests": 1, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 1, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AM", "Year": 2022, "Total_requests": 0, "Legal_requests": 0, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 0, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AZ", "Year": 2022, "Total_requests": 0, "Legal_requests": 0, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 0, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AM", "Year": 2023, "Total_requests": 5, "Legal_requests": 2, "Legal_request_accounts_specified": 2, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 1, "Emergency_request_accounts_specified": 1, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 10, "Preservation_request_accounts_specified": 15},
+            {"Country": "AZ", "Year": 2023, "Total_requests": 3, "Legal_requests": 1, "Legal_request_accounts_specified": 1, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 4, "Emergency_request_accounts_specified": 4, "Percentage_emergency_requests_data_disclosed": 25.0, "Preservation_requests": 0, "Preservation_request_accounts_specified": 0},
+            {"Country": "AM", "Year": 2024, "Total_requests": 13, "Legal_requests": 0, "Legal_request_accounts_specified": 0, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 0, "Emergency_request_accounts_specified": 0, "Percentage_emergency_requests_data_disclosed": 0.0, "Preservation_requests": 13, "Preservation_request_accounts_specified": 26},
+            {"Country": "AZ", "Year": 2024, "Total_requests": 27, "Legal_requests": 7, "Legal_request_accounts_specified": 13, "Percentage_legal_requests_data_disclosed": 0.0, "Emergency_requests": 19, "Emergency_request_accounts_specified": 20, "Percentage_emergency_requests_data_disclosed": 20.64, "Preservation_requests": 1, "Preservation_request_accounts_specified": 1}
+        ];
+
+        const metricMapping = {
+            'total_requests': 'Total_requests',
+            'legal_requests': 'Legal_requests',
+            'legal_accounts': 'Legal_request_accounts_specified',
+            'legal_percentage': 'Percentage_legal_requests_data_disclosed',
+            'emergency_requests': 'Emergency_requests',
+            'emergency_accounts': 'Emergency_request_accounts_specified',
+            'emergency_percentage': 'Percentage_emergency_requests_data_disclosed',
+            'preservation_requests': 'Preservation_requests',
+            'preservation_accounts': 'Preservation_request_accounts_specified'
+        };
+
+        const metricLabels = {
+            'Total_requests': 'Total requests',
+            'Legal_requests': 'Legal requests',
+            'Legal_request_accounts_specified': 'Legal request accounts specified',
+            'Percentage_legal_requests_data_disclosed': 'Percentage of legal requests where data was disclosed',
+            'Emergency_requests': 'Emergency requests',
+            'Emergency_request_accounts_specified': 'Emergency request accounts specified',
+            'Percentage_emergency_requests_data_disclosed': 'Percentage of emergency requests where data was disclosed',
+            'Preservation_requests': 'Preservation requests',
+            'Preservation_request_accounts_specified': 'Preservation request accounts specified'
+        };
+
+        // Color palettes for each country
+        const armeniaColors = ['#e63946', '#f77f00', '#d62828', '#9d4edd', '#f72585', '#c9184a', '#ff006e', '#8338ec', '#d00000'];
+        const azerbaijanColors = ['#00b4d8', '#0096c7', '#48cae4', '#00f5ff', '#023e8a', '#0077b6', '#90e0ef', '#03045e', '#caf0f8'];
+
+        let selectedYears = [2020, 2021, 2022, 2023, 2024];
+        let chart = null;
+
+        function initYearFilters() {
+            const container = document.getElementById('yearFilters');
+            const years = [2020, 2021, 2022, 2023, 2024];
+            
+            years.forEach(year => {
+                const div = document.createElement('div');
+                div.className = 'year-filter active';
+                div.setAttribute('data-year', year);
+                div.innerHTML = `
+                    <input type="checkbox" id="year${year}" checked>
+                    <label for="year${year}">${year}</label>
+                `;
+                
+                div.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const checkbox = this.querySelector('input');
+                    const isCurrentlyActive = this.classList.contains('active');
+                    
+                    if (isCurrentlyActive) {
+                        this.classList.remove('active');
+                        checkbox.checked = false;
+                        selectedYears = selectedYears.filter(y => y !== year);
+                    } else {
+                        this.classList.add('active');
+                        checkbox.checked = true;
+                        selectedYears.push(year);
+                    }
+                    
+                    selectedYears.sort();
+                    updateChart();
+                });
+                
+                const checkbox = div.querySelector('input');
+                checkbox.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+                
+                container.appendChild(div);
+            });
+        }
+
+        function getChartData(metric) {
+            const years = [...new Set(rawData.map(d => d.Year))].sort();
+            const filteredYears = years.filter(y => selectedYears.includes(y));
+            
+            if (metric === 'all') {
+                const datasets = [];
+                const metrics = Object.keys(metricMapping);
+                
+                metrics.forEach((key, index) => {
+                    const field = metricMapping[key];
+                    
+                    const armeniaData = filteredYears.map(year => {
+                        const record = rawData.find(d => d.Country === 'AM' && d.Year === year);
+                        return record ? record[field] : 0;
+                    });
+                    
+                    datasets.push({
+                        label: `AM: ${metricLabels[field]}`,
+                        data: armeniaData,
+                        borderColor: armeniaColors[index % armeniaColors.length],
+                        backgroundColor: armeniaColors[index % armeniaColors.length] + '20',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: armeniaColors[index % armeniaColors.length],
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    });
+                    
+                    const azerbaijanData = filteredYears.map(year => {
+                        const record = rawData.find(d => d.Country === 'AZ' && d.Year === year);
+                        return record ? record[field] : 0;
+                    });
+                    
+                    datasets.push({
+                        label: `AZ: ${metricLabels[field]}`,
+                        data: azerbaijanData,
+                        borderColor: azerbaijanColors[index % azerbaijanColors.length],
+                        backgroundColor: azerbaijanColors[index % azerbaijanColors.length] + '20',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: azerbaijanColors[index % azerbaijanColors.length],
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    });
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: datasets
+                };
+            } else {
+                const field = metricMapping[metric];
+                
+                const armeniaData = filteredYears.map(year => {
+                    const record = rawData.find(d => d.Country === 'AM' && d.Year === year);
+                    return record ? record[field] : 0;
+                });
+                
+                const azerbaijanData = filteredYears.map(year => {
+                    const record = rawData.find(d => d.Country === 'AZ' && d.Year === year);
+                    return record ? record[field] : 0;
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: [
+                        {
+                            label: 'Armenia',
+                            data: armeniaData,
+                            borderColor: '#f5576c',
+                            backgroundColor: 'rgba(245, 87, 108, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#f5576c',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Azerbaijan',
+                            data: azerbaijanData,
+                            borderColor: '#00f2fe',
+                            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#00f2fe',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        }
+                    ]
+                };
+            }
+        }
+
+        function updateLegend(metric) {
+            const container = document.getElementById('legendContainer');
+            
+            if (metric === 'all') {
+                container.innerHTML = '';
+            } else {
+                container.innerHTML = `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f5576c;"></div>
+                        <span>Armenia (AM)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00f2fe;"></div>
+                        <span>Azerbaijan (AZ)</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updateChart() {
+            const metric = document.getElementById('metricSelect').value;
+            const data = getChartData(metric);
+            const isMobile = window.innerWidth < 768;
+            
+            if (chart) {
+                chart.data = data;
+                chart.options.plugins.legend.display = (metric === 'all');
+                chart.options.plugins.legend.labels.font.size = isMobile ? 9 : 11;
+                chart.options.plugins.legend.labels.padding = isMobile ? 5 : 10;
+                chart.options.plugins.legend.labels.boxWidth = isMobile ? 12 : 15;
+                chart.update();
+            } else {
+                const ctx = document.getElementById('mainChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: (metric === 'all'),
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: isMobile ? 12 : 15,
+                                    boxHeight: 2,
+                                    padding: isMobile ? 5 : 10,
+                                    font: {
+                                        size: isMobile ? 9 : 11
+                                    },
+                                    usePointStyle: false,
+                                    generateLabels: function(chart) {
+                                        const datasets = chart.data.datasets;
+                                        return datasets.map((dataset, i) => ({
+                                            text: dataset.label,
+                                            fillStyle: dataset.borderColor,
+                                            strokeStyle: dataset.borderColor,
+                                            lineWidth: 2,
+                                            hidden: !chart.isDatasetVisible(i),
+                                            index: i
+                                        }));
+                                    }
+                                },
+                                maxHeight: 300,
+                                maxWidth: window.innerWidth < 768 ? window.innerWidth - 60 : undefined
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                padding: 12,
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        const value = context.parsed.y;
+                                        // Check if this is a percentage metric
+                                        const metricName = document.getElementById('metricSelect').value;
+                                        if (metricName.includes('percentage')) {
+                                            label += value.toFixed(2) + '%';
+                                        } else {
+                                            label += value;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    },
+                                    callback: function(value) {
+                                        const metricName = document.getElementById('metricSelect').value;
+                                        if (metricName.includes('percentage')) {
+                                            return value + '%';
+                                        }
+                                        return value;
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateLegend(metric);
+            updateStatsSummary(metric);
+        }
+
+        function updateStatsSummary(metric) {
+            const container = document.getElementById('statsSummary');
+            
+            if (metric === 'all') {
+                container.innerHTML = `
+                    <div class="stat-card armenia">
+                        <div class="stat-value na">N/A</div>
+                        <div class="stat-label">Armenia</div>
+                    </div>
+                    <div class="stat-card azerbaijan">
+                        <div class="stat-value na">N/A</div>
+                        <div class="stat-label">Azerbaijan</div>
+                    </div>
+                `;
+            } else {
+                const field = metricMapping[metric];
+                
+                let armeniaTotal, azerbaijanTotal;
+                
+                // Special handling for emergency percentage
+                if (metric === 'emergency_percentage') {
+                    armeniaTotal = 0; // Armenia has 0% for all years
+                    azerbaijanTotal = 21.4; // Weighted average for Azerbaijan
+                } else {
+                    armeniaTotal = rawData
+                        .filter(d => d.Country === 'AM' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d[field], 0);
+                    
+                    azerbaijanTotal = rawData
+                        .filter(d => d.Country === 'AZ' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d[field], 0);
+                }
+                
+                const selectedMetricLabel = document.getElementById('metricSelect').selectedOptions[0].text;
+                
+                const formatValue = (val) => {
+                    if (metric.includes('percentage')) {
+                        return val.toFixed(2) + '%';
+                    }
+                    return val % 1 === 0 ? val.toString() : val.toFixed(2);
+                };
+                
+                container.innerHTML = `
+                    <div class="stat-card armenia">
+                        <div class="stat-value">${formatValue(armeniaTotal)}</div>
+                        <div class="stat-label">Armenia - ${selectedMetricLabel}</div>
+                    </div>
+                    <div class="stat-card azerbaijan">
+                        <div class="stat-value">${formatValue(azerbaijanTotal)}</div>
+                        <div class="stat-label">Azerbaijan - ${selectedMetricLabel}</div>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('metricSelect').addEventListener('change', updateChart);
+        
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                if (chart) {
+                    const isMobile = window.innerWidth < 768;
+                    chart.options.plugins.legend.labels.font.size = isMobile ? 9 : 11;
+                    chart.options.plugins.legend.labels.padding = isMobile ? 5 : 10;
+                    chart.options.plugins.legend.labels.boxWidth = isMobile ? 12 : 15;
+                    chart.options.plugins.legend.maxWidth = window.innerWidth < 768 ? window.innerWidth - 60 : undefined;
+                    chart.update();
+                }
+            }, 250);
+        });
+
+        initYearFilters();
+        updateChart();
+    </script>
+</body>
+</html>

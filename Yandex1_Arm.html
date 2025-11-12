@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yandex թափանցիկության զեկույց</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            min-width: 500px;
+        }
+        
+        select:hover {
+            border-color: #00f2ea;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #00f2ea;
+        }
+        
+        .year-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .year-filter {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .year-filter:hover {
+            border-color: #00f2ea;
+        }
+        
+        .year-filter.active {
+            background: #00f2ea;
+            border-color: #00f2ea;
+            color: white;
+        }
+        
+        .year-filter input[type="checkbox"] {
+            cursor: pointer;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card.requests {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.approved {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value.na {
+            font-size: 40px;
+            opacity: 0.7;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+                margin-bottom: 20px;
+                line-height: 1.4;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            select {
+                min-width: 100%;
+                width: 100%;
+                font-size: 13px;
+            }
+            
+            .year-filters {
+                justify-content: center;
+            }
+            
+            .year-filter {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            
+            .chart-container {
+                height: 400px;
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px 10px;
+                gap: 8px;
+                margin-top: 10px;
+                max-height: 500px;
+                overflow-y: auto;
+            }
+            
+            .legend-item {
+                font-size: 11px;
+                width: 100%;
+                padding: 2px 0;
+                line-height: 1.5;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 11px;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .year-filter {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Yandex թափանցիկության զեկույց</h1>
+        <div class="subtitle">Գլոբալ (2020-2024) - Կառավարությունների հարցումները օգտատերերի տվյալների վերաբերյալ</div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Ընտրել կատեգորիան:</label>
+                <select id="categorySelect">
+                    <option value="all">Բոլոր ցուցանիշները</option>
+                    <option value="էլ.փոստ (Mail)">էլ.փոստ (Mail)</option>
+                    <option value="Yandex ID">Yandex ID</option>
+                    <option value="Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)">Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)</option>
+                    <option value="Foodtech (սնունդ, լավկա, առաքում)">Foodtech (սնունդ, լավկա, առաքում)</option>
+                    <option value="Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)">Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)</option>
+                    <option value="Տեղադիրք (geo)">Տեղադիրք (geo)</option>
+                    <option value="Մեդիա">Մեդիա</option>
+                    <option value="Այլ">Այլ</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Ֆիլտրել տարիներով:</label>
+                <div class="year-filters" id="yearFilters"></div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+        </div>
+        
+        <div class="legend" id="legendContainer"></div>
+        
+        <div class="stats-summary" id="statsSummary"></div>
+    </div>
+
+    <script>
+        const rawData = [
+            {"Year": 2020, "Category": "էլ.փոստ (Mail)", "Requests": 16762, "Approved": 13904},
+            {"Year": 2020, "Category": "Yandex ID", "Requests": 0, "Approved": 0},
+            {"Year": 2020, "Category": "Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)", "Requests": 13291, "Approved": 10497},
+            {"Year": 2020, "Category": "Foodtech (սնունդ, լավկա, առաքում)", "Requests": 1272, "Approved": 995},
+            {"Year": 2020, "Category": "Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)", "Requests": 273, "Approved": 195},
+            {"Year": 2020, "Category": "Տեղադիրք (geo)", "Requests": 153, "Approved": 118},
+            {"Year": 2020, "Category": "Մեդիա", "Requests": 82, "Approved": 57},
+            {"Year": 2020, "Category": "Այլ", "Requests": 417, "Approved": 311},
+            {"Year": 2021, "Category": "էլ.փոստ (Mail)", "Requests": 11732, "Approved": 10446},
+            {"Year": 2021, "Category": "Yandex ID", "Requests": 1854, "Approved": 923},
+            {"Year": 2021, "Category": "Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)", "Requests": 21650, "Approved": 16855},
+            {"Year": 2021, "Category": "Foodtech (սնունդ, լավկա, առաքում)", "Requests": 3720, "Approved": 2616},
+            {"Year": 2021, "Category": "Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)", "Requests": 416, "Approved": 247},
+            {"Year": 2021, "Category": "Տեղադիրք (geo)", "Requests": 281, "Approved": 212},
+            {"Year": 2021, "Category": "Մեդիա", "Requests": 114, "Approved": 67},
+            {"Year": 2021, "Category": "Այլ", "Requests": 782, "Approved": 460},
+            {"Year": 2022, "Category": "էլ.փոստ (Mail)", "Requests": 11259, "Approved": 9323},
+            {"Year": 2022, "Category": "Yandex ID", "Requests": 2236, "Approved": 1071},
+            {"Year": 2022, "Category": "Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)", "Requests": 26356, "Approved": 21570},
+            {"Year": 2022, "Category": "Foodtech (սնունդ, լավկա, առաքում)", "Requests": 4797, "Approved": 3756},
+            {"Year": 2022, "Category": "Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)", "Requests": 414, "Approved": 225},
+            {"Year": 2022, "Category": "Տեղադիրք (geo)", "Requests": 442, "Approved": 365},
+            {"Year": 2022, "Category": "Մեդիա", "Requests": 88, "Approved": 36},
+            {"Year": 2022, "Category": "Այլ", "Requests": 716, "Approved": 193},
+            {"Year": 2023, "Category": "էլ.փոստ (Mail)", "Requests": 11740, "Approved": 9082},
+            {"Year": 2023, "Category": "Yandex ID", "Requests": 3672, "Approved": 2475},
+            {"Year": 2023, "Category": "Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)", "Requests": 43509, "Approved": 35999},
+            {"Year": 2023, "Category": "Foodtech (սնունդ, լավկա, առաքում)", "Requests": 8417, "Approved": 6258},
+            {"Year": 2023, "Category": "Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)", "Requests": 534, "Approved": 319},
+            {"Year": 2023, "Category": "Տեղադիրք (geo)", "Requests": 573, "Approved": 415},
+            {"Year": 2023, "Category": "Մեդիա", "Requests": 67, "Approved": 33},
+            {"Year": 2023, "Category": "Այլ", "Requests": 457, "Approved": 112},
+            {"Year": 2024, "Category": "էլ.փոստ (Mail)", "Requests": 6043, "Approved": 3664},
+            {"Year": 2024, "Category": "Yandex ID", "Requests": 4604, "Approved": 2714},
+            {"Year": 2024, "Category": "Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)", "Requests": 50175, "Approved": 37399},
+            {"Year": 2024, "Category": "Foodtech (սնունդ, լավկա, առաքում)", "Requests": 14181, "Approved": 11530},
+            {"Year": 2024, "Category": "Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)", "Requests": 508, "Approved": 200},
+            {"Year": 2024, "Category": "Տեղադիրք (geo)", "Requests": 2103, "Approved": 1772},
+            {"Year": 2024, "Category": "Մեդիա", "Requests": 96, "Approved": 29},
+            {"Year": 2024, "Category": "Այլ", "Requests": 269, "Approved": 126}
+        ];
+
+        const categories = [
+            "էլ.փոստ (Mail)",
+            "Yandex ID",
+            "Ridetech (տաքսի, առաքում, սկուտերներ, դրայվ)",
+            "Foodtech (սնունդ, լավկա, առաքում)",
+            "Verticals (անշարժ գույք, աշխատանք, Auto.ru, ճամփորդություն)",
+            "Տեղադիրք (geo)",
+            "Մեդիա",
+            "Այլ"
+        ];
+
+        // Color palettes - using colors from Armenia/Azerbaijan visuals
+        const requestColors = ['#e63946', '#f77f00', '#d62828', '#9d4edd', '#f72585', '#c9184a', '#ff006e', '#8338ec'];
+        const approvedColors = ['#00b4d8', '#0096c7', '#48cae4', '#00f5ff', '#023e8a', '#0077b6', '#90e0ef', '#03045e'];
+
+        let selectedYears = [2020, 2021, 2022, 2023, 2024];
+        let chart = null;
+
+        function initYearFilters() {
+            const container = document.getElementById('yearFilters');
+            const years = [2020, 2021, 2022, 2023, 2024];
+            
+            years.forEach(year => {
+                const div = document.createElement('div');
+                div.className = 'year-filter active';
+                div.setAttribute('data-year', year);
+                div.innerHTML = `
+                    <input type="checkbox" id="year${year}" checked>
+                    <label for="year${year}">${year}</label>
+                `;
+                
+                div.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const checkbox = this.querySelector('input');
+                    const isCurrentlyActive = this.classList.contains('active');
+                    
+                    if (isCurrentlyActive) {
+                        this.classList.remove('active');
+                        checkbox.checked = false;
+                        selectedYears = selectedYears.filter(y => y !== year);
+                    } else {
+                        this.classList.add('active');
+                        checkbox.checked = true;
+                        selectedYears.push(year);
+                    }
+                    
+                    selectedYears.sort();
+                    updateChart();
+                });
+                
+                const checkbox = div.querySelector('input');
+                checkbox.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+                
+                container.appendChild(div);
+            });
+        }
+
+        function getChartData(category) {
+            const years = [...new Set(rawData.map(d => d.Year))].sort();
+            const filteredYears = years.filter(y => selectedYears.includes(y));
+            
+            if (category === 'all') {
+                const datasets = [];
+                
+                categories.forEach((cat, index) => {
+                    // Requests (Bar)
+                    const requestsData = filteredYears.map(year => {
+                        const record = rawData.find(d => d.Category === cat && d.Year === year);
+                        return record ? record.Requests : 0;
+                    });
+                    
+                    datasets.push({
+                        label: `${cat} - Հարցումներ`,
+                        data: requestsData,
+                        type: 'bar',
+                        backgroundColor: requestColors[index % requestColors.length] + '80',
+                        borderColor: requestColors[index % requestColors.length],
+                        borderWidth: 2
+                    });
+                    
+                    // Approved (Line)
+                    const approvedData = filteredYears.map(year => {
+                        const record = rawData.find(d => d.Category === cat && d.Year === year);
+                        return record ? record.Approved : 0;
+                    });
+                    
+                    datasets.push({
+                        label: `${cat} - Հաստատված`,
+                        data: approvedData,
+                        type: 'line',
+                        borderColor: approvedColors[index % approvedColors.length],
+                        backgroundColor: approvedColors[index % approvedColors.length] + '20',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: approvedColors[index % approvedColors.length],
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    });
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: datasets
+                };
+            } else {
+                // Single category
+                const requestsData = filteredYears.map(year => {
+                    const record = rawData.find(d => d.Category === category && d.Year === year);
+                    return record ? record.Requests : 0;
+                });
+                
+                const approvedData = filteredYears.map(year => {
+                    const record = rawData.find(d => d.Category === category && d.Year === year);
+                    return record ? record.Approved : 0;
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: [
+                        {
+                            label: 'Ստացված հարցումներ',
+                            data: requestsData,
+                            type: 'bar',
+                            backgroundColor: 'rgba(245, 87, 108, 0.5)',
+                            borderColor: '#f5576c',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Հաստատված հարցումներ',
+                            data: approvedData,
+                            type: 'line',
+                            borderColor: '#00f2fe',
+                            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#00f2fe',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        }
+                    ]
+                };
+            }
+        }
+
+        function updateLegend(category) {
+            const container = document.getElementById('legendContainer');
+            
+            if (category === 'all') {
+                container.innerHTML = '';
+            } else {
+                container.innerHTML = `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f5576c; height: 12px; width: 12px;"></div>
+                        <span>Ստացված հարցումներ (Սյունակ)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00f2fe;"></div>
+                        <span>Հաստատված հարցումներ (Գիծ)</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updateChart() {
+            const category = document.getElementById('categorySelect').value;
+            const data = getChartData(category);
+            const isMobile = window.innerWidth < 768;
+            
+            if (chart) {
+                chart.data = data;
+                chart.options.plugins.legend.display = (category === 'all');
+                chart.options.plugins.legend.labels.font.size = isMobile ? 9 : 11;
+                chart.options.plugins.legend.labels.padding = isMobile ? 5 : 10;
+                chart.options.plugins.legend.labels.boxWidth = isMobile ? 12 : 15;
+                chart.update();
+            } else {
+                const ctx = document.getElementById('mainChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                display: (category === 'all'),
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: isMobile ? 12 : 15,
+                                    boxHeight: 2,
+                                    padding: isMobile ? 5 : 10,
+                                    font: {
+                                        size: isMobile ? 9 : 11
+                                    },
+                                    usePointStyle: false,
+                                    generateLabels: function(chart) {
+                                        const datasets = chart.data.datasets;
+                                        return datasets.map((dataset, i) => ({
+                                            text: dataset.label,
+                                            fillStyle: dataset.type === 'bar' ? dataset.backgroundColor : dataset.borderColor,
+                                            strokeStyle: dataset.borderColor,
+                                            lineWidth: 2,
+                                            hidden: !chart.isDatasetVisible(i),
+                                            index: i
+                                        }));
+                                    }
+                                },
+                                maxHeight: 300,
+                                maxWidth: window.innerWidth < 768 ? window.innerWidth - 60 : undefined
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                padding: 12,
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + context.parsed.y.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    },
+                                    callback: function(value) {
+                                        return value.toLocaleString();
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateLegend(category);
+            updateStatsSummary(category);
+        }
+
+        function updateStatsSummary(category) {
+            const container = document.getElementById('statsSummary');
+            
+            let totalRequests, totalApproved, approvalRate, labelSuffix;
+            
+            if (category === 'all') {
+                // Calculate totals across all categories for selected years
+                totalRequests = rawData
+                    .filter(d => selectedYears.includes(d.Year))
+                    .reduce((sum, d) => sum + d.Requests, 0);
+                
+                totalApproved = rawData
+                    .filter(d => selectedYears.includes(d.Year))
+                    .reduce((sum, d) => sum + d.Approved, 0);
+                
+                labelSuffix = '(Բոլոր կատեգորիաները)';
+            } else {
+                // Calculate totals for selected category and years
+                totalRequests = rawData
+                    .filter(d => d.Category === category && selectedYears.includes(d.Year))
+                    .reduce((sum, d) => sum + d.Requests, 0);
+                
+                totalApproved = rawData
+                    .filter(d => d.Category === category && selectedYears.includes(d.Year))
+                    .reduce((sum, d) => sum + d.Approved, 0);
+                
+                const selectedCategoryLabel = document.getElementById('categorySelect').selectedOptions[0].text;
+                labelSuffix = `(${selectedCategoryLabel})`;
+            }
+            
+            approvalRate = totalRequests > 0 ? ((totalApproved / totalRequests) * 100).toFixed(1) : 0;
+            
+            container.innerHTML = `
+                <div class="stat-card requests">
+                    <div class="stat-value">${totalRequests.toLocaleString()}</div>
+                    <div class="stat-label">Ընդամենը հարցումներ ${labelSuffix}</div>
+                </div>
+                <div class="stat-card approved">
+                    <div class="stat-value">${totalApproved.toLocaleString()}</div>
+                    <div class="stat-label">Ընդամենը հաստատված ${labelSuffix}</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="stat-value">${approvalRate}%</div>
+                    <div class="stat-label">Հաստատման տոկոս ${labelSuffix}</div>
+                </div>
+            `;
+        }
+
+        document.getElementById('categorySelect').addEventListener('change', updateChart);
+        
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                if (chart) {
+                    const isMobile = window.innerWidth < 768;
+                    chart.options.plugins.legend.labels.font.size = isMobile ? 9 : 11;
+                    chart.options.plugins.legend.labels.padding = isMobile ? 5 : 10;
+                    chart.options.plugins.legend.labels.boxWidth = isMobile ? 12 : 15;
+                    chart.options.plugins.legend.maxWidth = window.innerWidth < 768 ? window.innerWidth - 60 : undefined;
+                    chart.update();
+                }
+            }, 250);
+        });
+
+        initYearFilters();
+        updateChart();
+    </script>
+</body>
+</html>

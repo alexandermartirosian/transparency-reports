@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google թափանցիկության զեկույց</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            min-width: 550px;
+        }
+        
+        select:hover {
+            border-color: #00f2ea;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #00f2ea;
+        }
+        
+        .year-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .year-filter {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .year-filter:hover {
+            border-color: #00f2ea;
+        }
+        
+        .year-filter.active {
+            background: #00f2ea;
+            border-color: #00f2ea;
+            color: white;
+        }
+        
+        .year-filter input[type="checkbox"] {
+            cursor: pointer;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card.armenia {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.azerbaijan {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value.na {
+            font-size: 40px;
+            opacity: 0.7;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+                margin-bottom: 20px;
+                line-height: 1.4;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            select {
+                min-width: 100%;
+                width: 100%;
+                font-size: 13px;
+            }
+            
+            .year-filters {
+                justify-content: center;
+            }
+            
+            .year-filter {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            
+            .chart-container {
+                height: 400px;
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px 10px;
+                gap: 8px;
+                margin-top: 10px;
+                max-height: 500px;
+                overflow-y: auto;
+            }
+            
+            .legend-item {
+                font-size: 11px;
+                width: 100%;
+                padding: 2px 0;
+                line-height: 1.5;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 11px;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+            
+            .year-filter {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Google թափանցիկության զեկույց</h1>
+        <div class="subtitle">Հայաստան և Ադրբեջան (2020-2024) - Կառավարությունների բովանդակության հեռացման հարցումները՝ ըստ արտադրանքի և պատճառի</div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Ընտրել ցուցանիշը:</label>
+                <select id="metricSelect">
+                    <option value="all">Բոլոր ցուցանիշները</option>
+                    <option value="total">Ընդհանուր հարցումներ</option>
+                    <optgroup label="Ըստ արտադրանքի">
+                        <option value="product_YouTube">YouTube</option>
+                        <option value="product_Վեբ որոնում">Վեբ որոնում</option>
+                        <option value="product_Google Photos">Google Photos</option>
+                        <option value="product_Google Maps-ին առնչվող այլ արտադրանք">Google Maps-ին առնչվող այլ արտադրանք</option>
+                        <option value="product_My Business Website">My Business Website</option>
+                    </optgroup>
+                    <optgroup label="Ըստ պատճառի">
+                        <option value="reason_Զրպարտություն">Զրպարտություն</option>
+                        <option value="reason_Ատելության խոսք">Ատելության խոսք</option>
+                        <option value="reason_Անձնական կյանք և անվտանգություն">Անձնական կյանք և անվտանգություն</option>
+                        <option value="reason_Հեղինակային իրավունք">Հեղինակային իրավունք</option>
+                        <option value="reason_Կառավարության քննադատություն">Կառավարության քննադատություն</option>
+                        <option value="reason_Ազգային անվտանգություն">Ազգային անվտանգություն</option>
+                        <option value="reason_Կեղծ նույնականացում">Կեղծ նույնականացում</option>
+                        <option value="reason_Բուլինգ/Հալածանք">Բուլինգ/Հալածանք</option>
+                        <option value="reason_Խարդախություն">Խարդախություն</option>
+                        <option value="reason_Աշխարհագրական վեճ">Աշխարհագրական վեճ</option>
+                        <option value="reason_Կրոնական վիրավորանք">Կրոնական վիրավորանք</option>
+                        <option value="reason_Ապրանքային նշան">Ապրանքային նշան</option>
+                        <option value="reason_Բռնություն">Բռնություն</option>
+                        <option value="reason_Պոռնկագրություն/Մերկություն">Պոռնկագրություն/Մերկություն</option>
+                        <option value="reason_Այլ">Այլ</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Ֆիլտրել տարիներով:</label>
+                <div class="year-filters" id="yearFilters"></div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+        </div>
+        
+        <div class="legend" id="legendContainer"></div>
+        
+        <div class="stats-summary" id="statsSummary"></div>
+    </div>
+
+    <script>
+
+        const rawData = {
+        "total": [
+                {
+                        "Country": "Հայաստան",
+                        "Year": 2020,
+                        "Value": 0
+                },
+                {
+                        "Country": "Ադրբեջան",
+                        "Year": 2020,
+                        "Value": 14
+                },
+                {
+                        "Country": "Հայաստան",
+                        "Year": 2021,
+                        "Value": 0
+                },
+                {
+                        "Country": "Ադրբեջան",
+                        "Year": 2021,
+                        "Value": 24
+                },
+                {
+                        "Country": "Հայաստան",
+                        "Year": 2022,
+                        "Value": 0
+                },
+                {
+                        "Country": "Ադրբեջան",
+                        "Year": 2022,
+                        "Value": 25
+                },
+                {
+                        "Country": "Հայաստան",
+                        "Year": 2023,
+                        "Value": 6
+                },
+                {
+                        "Country": "Ադրբեջան",
+                        "Year": 2023,
+                        "Value": 32
+                },
+                {
+                        "Country": "Հայաստան",
+                        "Year": 2024,
+                        "Value": 1
+                },
+                {
+                        "Country": "Ադրբեջան",
+                        "Year": 2024,
+                        "Value": 10
+                }
+        ],
+        "products": {
+                "Վեբ որոնում": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 2
+                        }
+                ],
+                "YouTube": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 12
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 22
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 23
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 6
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 30
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 8
+                        }
+                ],
+                "Google Photos": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Google Maps-ին առնչվող այլ արտադրանք": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "My Business Website": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ]
+        },
+        "reasons": {
+                "Խարդախություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Հեղինակային իրավունք": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 7
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 2
+                        }
+                ],
+                "Զրպարտություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 3
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 8
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 5
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 18
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Անձնական կյանք և անվտանգություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 10
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 3
+                        }
+                ],
+                "Պոռնկագրություն/Մերկություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Բուլինգ/Հալածանք": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 1
+                        }
+                ],
+                "Աշխարհագրական վեճ": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Ատելության խոսք": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 3
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 1
+                        }
+                ],
+                "Կեղծ նույնականացում": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 1
+                        }
+                ],
+                "Ազգային անվտանգություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 3
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 3
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 2
+                        }
+                ],
+                "Կրոնական վիրավորանք": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Կառավարության քննադատություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 4
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 4
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Ապրանքային նշան": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Բռնություն": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 2
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ],
+                "Այլ": [
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2020,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2021,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2022,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2023,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2023,
+                                "Value": 1
+                        },
+                        {
+                                "Country": "Հայաստան",
+                                "Year": 2024,
+                                "Value": 0
+                        },
+                        {
+                                "Country": "Ադրբեջան",
+                                "Year": 2024,
+                                "Value": 0
+                        }
+                ]
+        }
+};
+
+        // Breakdown data for tooltips
+        const productBreakdown = {"2020_Ադրբեջան_Վեբ որոնում":{"Խարդախություն":1},"2020_Ադրբեջան_YouTube":{"Հեղինակային իրավունք":2,"Զրպարտություն":3,"Անձնական կյանք և անվտանգություն":2,"Բուլինգ/Հալածանք":1,"Աշխարհագրական վեճ":1,"Ատելության խոսք":1,"Կեղծ նույնականացում":1,"Ազգային անվտանգություն":1},"2020_Ադրբեջան_Google Photos":{"Պոռնկագրություն/Մերկություն":1},"2021_Ադրբեջան_Google Maps-ին առնչվող այլ արտադրանք":{"Կրոնական վիրավորանք":1},"2021_Ադրբեջան_YouTube":{"Զրպարտություն":8,"Կառավարության քննադատություն":1,"Ատելության խոսք":3,"Անձնական կյանք և անվտանգություն":9,"Հեղինակային իրավունք":1},"2021_Ադրբեջան_Վեբ որոնում":{"Անձնական կյանք և անվտանգություն":1},"2022_Ադրբեջան_Google Maps-ին առնչվող այլ արտադրանք":{"Զրպարտություն":1,"Խարդախություն":1},"2022_Ադրբեջան_YouTube":{"Հեղինակային իրավունք":7,"Զրպարտություն":4,"Կառավարության քննադատություն":4,"Ազգային անվտանգություն":3,"Ատելության խոսք":1,"Կեղծ նույնականացում":1,"Ապրանքային նշան":1,"Բռնություն":2},"2023_Ադրբեջան_Վեբ որոնում":{"Զրպարտություն":1},"2023_Ադրբեջան_YouTube":{"Կառավարության քննադատություն":4,"Ատելության խոսք":2,"Այլ":1,"Անձնական կյանք և անվտանգություն":2,"Բուլինգ/Հալածանք":2,"Զրպարտություն":16,"Ազգային անվտանգություն":3},"2023_Հայաստան_YouTube":{"Զրպարտություն":1,"Խարդախություն":1,"Ատելության խոսք":1,"Կեղծ նույնականացում":2,"Անձնական կյանք և անվտանգություն":1},"2023_Ադրբեջան_My Business Website":{"Զրպարտություն":1},"2024_Հայաստան_YouTube":{"Կեղծ նույնականացում":1},"2024_Ադրբեջան_YouTube":{"Կեղծ նույնականացում":1,"Բուլինգ/Հալածանք":1,"Ատելության խոսք":1,"Ազգային անվտանգություն":2,"Անձնական կյանք և անվտանգություն":3},"2024_Ադրբեջան_Վեբ որոնում":{"Հեղինակային իրավունք":2}};
+        
+        const reasonBreakdown = {"2020_Ադրբեջան_Խարդախություն":{"Վեբ որոնում":1},"2020_Ադրբեջան_Հեղինակային իրավունք":{"YouTube":2},"2020_Ադրբեջան_Զրպարտություն":{"YouTube":3},"2020_Ադրբեջան_Անձնական կյանք և անվտանգություն":{"YouTube":2},"2020_Ադրբեջան_Պոռնկագրություն/Մերկություն":{"Google Photos":1},"2020_Ադրբեջան_Բուլինգ/Հալածանք":{"YouTube":1},"2020_Ադրբեջան_Աշխարհագրական վեճ":{"YouTube":1},"2020_Ադրբեջան_Ատելության խոսք":{"YouTube":1},"2020_Ադրբեջան_Կեղծ նույնականացում":{"YouTube":1},"2020_Ադրբեջան_Ազգային անվտանգություն":{"YouTube":1},"2021_Ադրբեջան_Կրոնական վիրավորանք":{"Google Maps-ին առնչվող այլ արտադրանք":1},"2021_Ադրբեջան_Զրպարտություն":{"YouTube":8},"2021_Ադրբեջան_Կառավարության քննադատություն":{"YouTube":1},"2021_Ադրբեջան_Ատելության խոսք":{"YouTube":3},"2021_Ադրբեջան_Անձնական կյանք և անվտանգություն":{"YouTube":9,"Վեբ որոնում":1},"2021_Ադրբեջան_Հեղինակային իրավունք":{"YouTube":1},"2022_Ադրբեջան_Զրպարտություն":{"Google Maps-ին առնչվող այլ արտադրանք":1,"YouTube":4},"2022_Ադրբեջան_Հեղինակային իրավունք":{"YouTube":7},"2022_Ադրբեջան_Կառավարության քննադատություն":{"YouTube":4},"2022_Ադրբեջան_Ազգային անվտանգություն":{"YouTube":3},"2022_Ադրբեջան_Խարդախություն":{"Google Maps-ին առնչվող այլ արտադրանք":1},"2022_Ադրբեջան_Ատելության խոսք":{"YouTube":1},"2022_Ադրբեջան_Կեղծ նույնականացում":{"YouTube":1},"2022_Ադրբեջան_Ապրանքային նշան":{"YouTube":1},"2022_Ադրբեջան_Բռնություն":{"YouTube":2},"2023_Ադրբեջան_Զրպարտություն":{"Վեբ որոնում":1,"My Business Website":1,"YouTube":16},"2023_Ադրբեջան_Կառավարության քննադատություն":{"YouTube":4},"2023_Ադրբեջան_Ատելության խոսք":{"YouTube":2},"2023_Ադրբեջան_Այլ":{"YouTube":1},"2023_Ադրբեջան_Անձնական կյանք և անվտանգություն":{"YouTube":2},"2023_Հայաստան_Զրպարտություն":{"YouTube":1},"2023_Հայաստան_Խարդախություն":{"YouTube":1},"2023_Հայաստան_Ատելության խոսք":{"YouTube":1},"2023_Հայաստան_Կեղծ նույնականացում":{"YouTube":2},"2023_Հայաստան_Անձնական կյանք և անվտանգություն":{"YouTube":1},"2023_Ադրբեջան_Բուլինգ/Հալածանք":{"YouTube":2},"2023_Ադրբեջան_Ազգային անվտանգություն":{"YouTube":3},"2024_Հայաստան_Կեղծ նույնականացում":{"YouTube":1},"2024_Ադրբեջան_Կեղծ նույնականացում":{"YouTube":1},"2024_Ադրբեջան_Հեղինակային իրավունք":{"Վեբ որոնում":2},"2024_Ադրբեջան_Բուլինգ/Հալածանք":{"YouTube":1},"2024_Ադրբեջան_Ատելության խոսք":{"YouTube":1},"2024_Ադրբեջան_Ազգային անվտանգություն":{"YouTube":2},"2024_Ադրբեջան_Անձնական կյանք և անվտանգություն":{"YouTube":3}};
+
+        // Color palettes for each country
+        const armeniaColors = ['#e63946', '#f77f00', '#d62828', '#9d4edd', '#f72585', '#c9184a', '#ff006e', '#8338ec', '#d00000', '#fb8500', '#e85d04', '#dc2f02', '#d00000', '#9d0208', '#6a040f'];
+        const azerbaijanColors = ['#00b4d8', '#0096c7', '#48cae4', '#00f5ff', '#023e8a', '#0077b6', '#90e0ef', '#03045e', '#caf0f8', '#4cc9f0', '#0096c7', '#00b4d8', '#48cae4', '#ade8f4', '#90e0ef'];
+
+        let selectedYears = [2020, 2021, 2022, 2023, 2024];
+        let chart = null;
+
+        function initYearFilters() {
+            const container = document.getElementById('yearFilters');
+            const years = [2020, 2021, 2022, 2023, 2024];
+            
+            years.forEach(year => {
+                const div = document.createElement('div');
+                div.className = 'year-filter active';
+                div.setAttribute('data-year', year);
+                div.innerHTML = `
+                    <input type="checkbox" id="year${year}" checked>
+                    <label for="year${year}">${year}</label>
+                `;
+                
+                div.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const checkbox = this.querySelector('input');
+                    const isCurrentlyActive = this.classList.contains('active');
+                    
+                    if (isCurrentlyActive) {
+                        this.classList.remove('active');
+                        checkbox.checked = false;
+                        selectedYears = selectedYears.filter(y => y !== year);
+                    } else {
+                        this.classList.add('active');
+                        checkbox.checked = true;
+                        selectedYears.push(year);
+                    }
+                    
+                    selectedYears.sort();
+                    updateChart();
+                });
+                
+                const checkbox = div.querySelector('input');
+                checkbox.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+                
+                container.appendChild(div);
+            });
+        }
+
+        function getChartData(metric) {
+            const years = [2020, 2021, 2022, 2023, 2024];
+            const filteredYears = years.filter(y => selectedYears.includes(y));
+            
+            if (metric === 'all') {
+                const datasets = [];
+                
+                // Add all products
+                Object.keys(rawData.products).forEach((product, index) => {
+                    const armeniaData = filteredYears.map(year => {
+                        const record = rawData.products[product].find(d => d.Country === 'Հայաստան' && d.Year === year);
+                        return record ? record.Value : 0;
+                    });
+                    
+                    // Only add if has any non-zero values
+                    if (armeniaData.some(val => val > 0)) {
+                        datasets.push({
+                            label: `Հայաստան: ${product}`,
+                            data: armeniaData,
+                            borderColor: armeniaColors[index % armeniaColors.length],
+                            backgroundColor: armeniaColors[index % armeniaColors.length] + '20',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        });
+                    }
+                    
+                    const azerbaijanData = filteredYears.map(year => {
+                        const record = rawData.products[product].find(d => d.Country === 'Ադրբեջան' && d.Year === year);
+                        return record ? record.Value : 0;
+                    });
+                    
+                    // Only add if has any non-zero values
+                    if (azerbaijanData.some(val => val > 0)) {
+                        datasets.push({
+                            label: `Ադրբեջան: ${product}`,
+                            data: azerbaijanData,
+                            borderColor: azerbaijanColors[index % azerbaijanColors.length],
+                            backgroundColor: azerbaijanColors[index % azerbaijanColors.length] + '20',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        });
+                    }
+                });
+                
+                // Add all reasons
+                Object.keys(rawData.reasons).forEach((reason, index) => {
+                    const armeniaData = filteredYears.map(year => {
+                        const record = rawData.reasons[reason].find(d => d.Country === 'Հայաստան' && d.Year === year);
+                        return record ? record.Value : 0;
+                    });
+                    
+                    // Only add if has any non-zero values
+                    if (armeniaData.some(val => val > 0)) {
+                        datasets.push({
+                            label: `Հայաստան: ${reason}`,
+                            data: armeniaData,
+                            borderColor: armeniaColors[(index + 6) % armeniaColors.length],
+                            backgroundColor: armeniaColors[(index + 6) % armeniaColors.length] + '20',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        });
+                    }
+                    
+                    const azerbaijanData = filteredYears.map(year => {
+                        const record = rawData.reasons[reason].find(d => d.Country === 'Ադրբեջան' && d.Year === year);
+                        return record ? record.Value : 0;
+                    });
+                    
+                    // Only add if has any non-zero values
+                    if (azerbaijanData.some(val => val > 0)) {
+                        datasets.push({
+                            label: `Ադրբեջան: ${reason}`,
+                            data: azerbaijanData,
+                            borderColor: azerbaijanColors[(index + 6) % azerbaijanColors.length],
+                            backgroundColor: azerbaijanColors[(index + 6) % azerbaijanColors.length] + '20',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        });
+                    }
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: datasets
+                };
+            } else if (metric === 'total') {
+                const armeniaData = filteredYears.map(year => {
+                    const record = rawData.total.find(d => d.Country === 'Հայաստան' && d.Year === year);
+                    return record ? record.Value : 0;
+                });
+                
+                const azerbaijanData = filteredYears.map(year => {
+                    const record = rawData.total.find(d => d.Country === 'Ադրբեջան' && d.Year === year);
+                    return record ? record.Value : 0;
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: [
+                        {
+                            label: 'Հայաստան',
+                            data: armeniaData,
+                            borderColor: '#f5576c',
+                            backgroundColor: 'rgba(245, 87, 108, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Ադրբեջան',
+                            data: azerbaijanData,
+                            borderColor: '#00f2fe',
+                            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                };
+            } else if (metric.startsWith('product_')) {
+                const productName = metric.replace('product_', '');
+                
+                const armeniaData = filteredYears.map(year => {
+                    const record = rawData.products[productName].find(d => d.Country === 'Հայաստան' && d.Year === year);
+                    return record ? record.Value : 0;
+                });
+                
+                const azerbaijanData = filteredYears.map(year => {
+                    const record = rawData.products[productName].find(d => d.Country === 'Ադրբեջան' && d.Year === year);
+                    return record ? record.Value : 0;
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: [
+                        {
+                            label: 'Հայաստան',
+                            data: armeniaData,
+                            borderColor: '#f5576c',
+                            backgroundColor: 'rgba(245, 87, 108, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Ադրբեջան',
+                            data: azerbaijanData,
+                            borderColor: '#00f2fe',
+                            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                };
+            } else if (metric.startsWith('reason_')) {
+                const reasonName = metric.replace('reason_', '');
+                
+                const armeniaData = filteredYears.map(year => {
+                    const record = rawData.reasons[reasonName].find(d => d.Country === 'Հայաստան' && d.Year === year);
+                    return record ? record.Value : 0;
+                });
+                
+                const azerbaijanData = filteredYears.map(year => {
+                    const record = rawData.reasons[reasonName].find(d => d.Country === 'Ադրբեջան' && d.Year === year);
+                    return record ? record.Value : 0;
+                });
+                
+                return {
+                    labels: filteredYears,
+                    datasets: [
+                        {
+                            label: 'Հայաստան',
+                            data: armeniaData,
+                            borderColor: '#f5576c',
+                            backgroundColor: 'rgba(245, 87, 108, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Ադրբեջան',
+                            data: azerbaijanData,
+                            borderColor: '#00f2fe',
+                            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                };
+            }
+        }
+
+        function updateLegend(metric) {
+            const container = document.getElementById('legendContainer');
+            
+            if (metric === 'all') {
+                container.innerHTML = '';
+            } else {
+                container.innerHTML = `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f5576c;"></div>
+                        <span>Հայաստան</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00f2fe;"></div>
+                        <span>Ադրբեջան</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updateChart() {
+            const metric = document.getElementById('metricSelect').value;
+            const data = getChartData(metric);
+            const isMobile = window.innerWidth < 768;
+            
+            if (chart) {
+                chart.data = data;
+                chart.options.plugins.legend.display = (metric === 'all');
+                chart.options.plugins.legend.labels.font.size = isMobile ? 9 : 11;
+                chart.options.plugins.legend.labels.padding = isMobile ? 5 : 10;
+                chart.options.plugins.legend.labels.boxWidth = isMobile ? 12 : 15;
+                chart.update();
+            } else {
+                const ctx = document.getElementById('mainChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: (metric === 'all'),
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: isMobile ? 12 : 15,
+                                    boxHeight: 2,
+                                    padding: isMobile ? 5 : 10,
+                                    font: {
+                                        size: isMobile ? 9 : 11
+                                    },
+                                    usePointStyle: false,
+                                    generateLabels: function(chart) {
+                                        const datasets = chart.data.datasets;
+                                        return datasets.map((dataset, i) => ({
+                                            text: dataset.label,
+                                            fillStyle: dataset.borderColor,
+                                            strokeStyle: dataset.borderColor,
+                                            lineWidth: 2,
+                                            hidden: !chart.isDatasetVisible(i),
+                                            index: i
+                                        }));
+                                    }
+                                },
+                                maxHeight: 300,
+                                maxWidth: window.innerWidth < 768 ? window.innerWidth - 60 : undefined
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                padding: 12,
+                                titleFont: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                bodyFont: {
+                                    size: 13
+                                },
+                                callbacks: {
+                                    afterLabel: function(context) {
+                                        const metric = document.getElementById('metricSelect').value;
+                                        const year = context.label;
+                                        const datasetLabel = context.dataset.label;
+                                        const country = datasetLabel.includes('Հայաստան') || datasetLabel === 'Հայաստան' ? 'Հայաստան' : 'Ադրբեջան';
+                                        
+                                        // Check if we're viewing a specific product or reason
+                                        if (metric.startsWith('product_')) {
+                                            // Show breakdown by reasons
+                                            const productName = metric.replace('product_', '');
+                                            const key = `${year}_${country}_${productName}`;
+                                            const breakdown = productBreakdown[key];
+                                            
+                                            if (breakdown && Object.keys(breakdown).length > 0) {
+                                                let lines = ['\n━━━━━━━━━━━━━━', 'Ըստ պատճառի:'];
+                                                for (const [reason, count] of Object.entries(breakdown)) {
+                                                    lines.push(`  ${reason}: ${count}`);
+                                                }
+                                                return lines;
+                                            }
+                                        } else if (metric.startsWith('reason_')) {
+                                            // Show breakdown by products
+                                            const reasonName = metric.replace('reason_', '');
+                                            const key = `${year}_${country}_${reasonName}`;
+                                            const breakdown = reasonBreakdown[key];
+                                            
+                                            if (breakdown && Object.keys(breakdown).length > 0) {
+                                                let lines = ['\n━━━━━━━━━━━━━━', 'Ըստ արտադրանքի:'];
+                                                for (const [product, count] of Object.entries(breakdown)) {
+                                                    lines.push(`  ${product}: ${count}`);
+                                                }
+                                                return lines;
+                                            }
+                                        }
+                                        
+                                        return '';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateLegend(metric);
+            updateStatsSummary(metric);
+        }
+
+        function updateStatsSummary(metric) {
+            const container = document.getElementById('statsSummary');
+            
+            if (metric === 'all') {
+                container.innerHTML = `
+                    <div class="stat-card armenia">
+                        <div class="stat-value na">N/A</div>
+                        <div class="stat-label">Հայաստան</div>
+                    </div>
+                    <div class="stat-card azerbaijan">
+                        <div class="stat-value na">N/A</div>
+                        <div class="stat-label">Ադրբեջան</div>
+                    </div>
+                `;
+            } else {
+                let armeniaTotal = 0;
+                let azerbaijanTotal = 0;
+                
+                if (metric === 'total') {
+                    armeniaTotal = rawData.total
+                        .filter(d => d.Country === 'Հայաստան' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d.Value, 0);
+                    
+                    azerbaijanTotal = rawData.total
+                        .filter(d => d.Country === 'Ադրբեջան' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d.Value, 0);
+                } else if (metric.startsWith('product_')) {
+                    const productName = metric.replace('product_', '');
+                    
+                    armeniaTotal = rawData.products[productName]
+                        .filter(d => d.Country === 'Հայաստան' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d.Value, 0);
+                    
+                    azerbaijanTotal = rawData.products[productName]
+                        .filter(d => d.Country === 'Ադրբեջան' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d.Value, 0);
+                } else if (metric.startsWith('reason_')) {
+                    const reasonName = metric.replace('reason_', '');
+                    
+                    armeniaTotal = rawData.reasons[reasonName]
+                        .filter(d => d.Country === 'Հայաստան' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d.Value, 0);
+                    
+                    azerbaijanTotal = rawData.reasons[reasonName]
+                        .filter(d => d.Country === 'Ադրբեջան' && selectedYears.includes(d.Year))
+                        .reduce((sum, d) => sum + d.Value, 0);
+                }
+                
+                const selectedMetricLabel = document.getElementById('metricSelect').selectedOptions[0].text;
+                
+                container.innerHTML = `
+                    <div class="stat-card armenia">
+                        <div class="stat-value">${armeniaTotal}</div>
+                        <div class="stat-label">Հայաստան - ${selectedMetricLabel}</div>
+                    </div>
+                    <div class="stat-card azerbaijan">
+                        <div class="stat-value">${azerbaijanTotal}</div>
+                        <div class="stat-label">Ադրբեջան - ${selectedMetricLabel}</div>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('metricSelect').addEventListener('change', updateChart);
+        
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                if (chart) {
+                    const isMobile = window.innerWidth < 768;
+                    chart.options.plugins.legend.labels.font.size = isMobile ? 9 : 11;
+                    chart.options.plugins.legend.labels.padding = isMobile ? 5 : 10;
+                    chart.options.plugins.legend.labels.boxWidth = isMobile ? 12 : 15;
+                    chart.options.plugins.legend.maxWidth = window.innerWidth < 768 ? window.innerWidth - 60 : undefined;
+                    chart.update();
+                }
+            }, 250);
+        });
+
+        initYearFilters();
+        updateChart();
+
+    </script>
+</body>
+</html>

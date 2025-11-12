@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Թափանցիկության զեկույց - Ադրբեջան</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .chart-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #00b4d8;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 450px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .stat-card {
+            padding: 20px;
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card.requests {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-card.accounts {
+            background: linear-gradient(135deg, #00b4d8 0%, #0096c7 100%);
+        }
+        
+        .stat-card.percentage {
+            background: linear-gradient(135deg, #48cae4 0%, #00f5ff 100%);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+            
+            .section-title {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+            
+            .chart-container {
+                height: 350px;
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px;
+                gap: 8px;
+            }
+            
+            .legend-item {
+                font-size: 12px;
+                width: 100%;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-top: 20px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 26px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Google Թափանցիկության զեկույց</h1>
+        <div class="subtitle">Ադրբեջան (2020-2024) - Օգտատերերի տվյալների հարցումներ</div>
+        
+        <!-- Combined Chart Section -->
+        <div class="chart-section">
+            <div class="section-title">Հարցումներ՝ ըստ իրավական գործընթացի տեսակի և միտումներ ժամանակի ընթացքում</div>
+            <div class="chart-container">
+                <canvas id="combinedChart"></canvas>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #00b4d8;"></div>
+                    <span>Արտակարգ իրավիճակի բացահայտման հարցումներ (բարեր)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #48cae4;"></div>
+                    <span>Այլ իրավական հարցումներ (բարեր)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #023e8a;"></div>
+                    <span>Պահպանման հարցումներ (բարեր)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #0096c7;"></div>
+                    <span>Հաշիվներ (գիծ - ձախ առանցք)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f77f00;"></div>
+                    <span>Բացահայտված տոկոս (գիծ - աջ առանցք)</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Stats -->
+        <div class="stats-summary">
+            <div class="stat-card requests">
+                <div class="stat-value">26</div>
+                <div class="stat-label">Ընդամենը օգտատերերի տվյալների հարցումներ (2020-2024)</div>
+            </div>
+            <div class="stat-card accounts">
+                <div class="stat-value">54</div>
+                <div class="stat-label">Ընդամենը հաշիվներ (2020-2024)</div>
+            </div>
+            <div class="stat-card percentage">
+                <div class="stat-value">39%</div>
+                <div class="stat-label">Միջին բացահայտման մակարդակ (2020-2024)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure - including 2020
+        const years = [2020, 2021, 2022, 2023, 2024];
+        
+        // Bar chart data - requests by category (2020 has all zeros)
+        const barData = {
+            'Արտակարգ իրավիճակի բացահայտման հարցումներ': [0, 0, 2, 9, 2],
+            'Այլ իրավական հարցումներ': [0, 2, 7, 1, 2],
+            'Պահպանման հարցումներ': [0, 0, 0, 0, 1]
+        };
+        
+        // Line chart data (2020 has all zeros)
+        const lineData = {
+            'Օգտատերերի տվյալների հարցումներ': [0, 2, 9, 10, 5],
+            'Հաշիվներ': [0, 4, 25, 10, 15],
+            'Բացահայտված տոկոս': [0, 0, 22.22, 69.7, 25.0]
+        };
+        
+        // Azerbaijan colors
+        const azColors = {
+            emergency: '#00b4d8',
+            other: '#48cae4',
+            preservation: '#023e8a',
+            requests: '#00f2fe',
+            accounts: '#0096c7',
+            percentage: '#f77f00'
+        };
+        
+        // Create Combined Chart
+        const combinedCtx = document.getElementById('combinedChart').getContext('2d');
+        const combinedChart = new Chart(combinedCtx, {
+            type: 'bar',
+            data: {
+                labels: years,
+                datasets: [
+                    // Bar datasets
+                    {
+                        label: 'Արտակարգ իրավիճակի բացահայտման հարցումներ',
+                        data: barData['Արտակարգ իրավիճակի բացահայտման հարցումներ'],
+                        backgroundColor: azColors.emergency,
+                        borderColor: azColors.emergency,
+                        borderWidth: 1,
+                        type: 'bar',
+                        order: 2
+                    },
+                    {
+                        label: 'Այլ իրավական հարցումներ',
+                        data: barData['Այլ իրավական հարցումներ'],
+                        backgroundColor: azColors.other,
+                        borderColor: azColors.other,
+                        borderWidth: 1,
+                        type: 'bar',
+                        order: 2
+                    },
+                    {
+                        label: 'Պահպանման հարցումներ',
+                        data: barData['Պահպանման հարցումներ'],
+                        backgroundColor: azColors.preservation,
+                        borderColor: azColors.preservation,
+                        borderWidth: 1,
+                        type: 'bar',
+                        order: 2
+                    },
+                    // Line datasets
+                    {
+                        label: 'Հաշիվներ',
+                        data: lineData['Հաշիվներ'],
+                        borderColor: azColors.accounts,
+                        backgroundColor: 'transparent',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: azColors.accounts,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        type: 'line',
+                        yAxisID: 'y',
+                        order: 1
+                    },
+                    {
+                        label: 'Բացահայտված տոկոս',
+                        data: lineData['Բացահայտված տոկոս'],
+                        borderColor: azColors.percentage,
+                        backgroundColor: 'transparent',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: azColors.percentage,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        type: 'line',
+                        yAxisID: 'y1',
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.dataset.yAxisID === 'y1') {
+                                    label += context.parsed.y.toFixed(2) + '%';
+                                } else if (context.dataset.type === 'bar') {
+                                    label += context.parsed.y + ' հարցում';
+                                } else {
+                                    label += context.parsed.y;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Հաշիվների քանակ',
+                            font: {
+                                size: 13,
+                                weight: 'bold'
+                            }
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Բացահայտված տոկոս (%)',
+                            font: {
+                                size: 13,
+                                weight: 'bold'
+                            }
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            },
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                combinedChart.resize();
+            }, 250);
+        });
+    </script>
+</body>
+</html>
